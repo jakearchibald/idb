@@ -446,6 +446,35 @@ Optionally, `indexes` can contain a map of index names, to the type of key withi
 
 Provide this interface when calling `openDB`, and from then on your database will be strongly typed. This also allows your IDE to autocomplete the names of stores and indexes.
 
+## Schemas in JavaScript
+
+If you use TypeScript's JavaScript checking (`// @ts-check` or `checkJs`), you can
+give `openDB` a schema with JSDoc. Assign it to a typed alias to check store
+names in the `upgrade` callback as well as keys and values after the database
+opens.
+
+```js
+// @ts-check
+import { openDB } from 'idb';
+
+/** @typedef {{ todos: { key: string, value: { title: string } } }} TodoDB */
+
+/** @type {typeof openDB<TodoDB>} */
+const openTodoDB = openDB;
+
+const db = await openTodoDB('todo-db', 1, {
+  upgrade(db) {
+    db.createObjectStore('todos');
+  },
+});
+
+await db.put('todos', { title: 'Write an outline' }, 'first-todo');
+const todo = await db.get('todos', 'first-todo');
+```
+
+The alias does not change how the database opens. Create and migrate object
+stores in `upgrade` as usual.
+
 ## Opting out of types
 
 If you call `openDB` without providing types, your database will use basic types. However, sometimes you'll need to interact with stores that aren't in your schema, perhaps during upgrades. In that case you can cast.
