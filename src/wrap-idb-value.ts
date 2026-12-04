@@ -44,6 +44,8 @@ export const reverseTransformCache = new WeakMap();
 
 function promisifyRequest<T>(request: IDBRequest<T>): Promise<T> {
   const promise = new Promise<T>((resolve, reject) => {
+    // Advancing a cursor creates a new promise for the same request. Remove
+    // both listeners so later events don't run handlers for a settled promise.
     const unlisten = () => {
       request.removeEventListener('success', success);
       request.removeEventListener('error', error);
@@ -71,6 +73,8 @@ function cacheDonePromiseForTransaction(tx: IDBTransaction): void {
   if (transactionDoneMap.has(tx)) return;
 
   const done = new Promise<void>((resolve, reject) => {
+    // Drop all three listeners once .done settles. An error from a request can
+    // bubble to the transaction before it fires its own abort event.
     const unlisten = () => {
       tx.removeEventListener('complete', complete);
       tx.removeEventListener('error', error);
