@@ -13,6 +13,7 @@ import {
   openDB,
   DBSchema,
 } from '../src';
+import type { reverseTransformCache } from '../src/wrap-idb-value.js';
 import { assert as typeAssert, IsExact } from 'conditional-type-checks';
 import {
   deleteDatabase,
@@ -2435,6 +2436,11 @@ suite('IDBPCursorWithValue', () => {
 });
 
 suite('wrap', () => {
+  test('the reverse cache uses object keys', () => {
+    type Key = Parameters<typeof reverseTransformCache.set>[0];
+    typeAssert<IsExact<Key, object>>(true);
+  });
+
   test('leaves non-IDB values unchanged', () => {
     const values: any[] = [
       undefined,
