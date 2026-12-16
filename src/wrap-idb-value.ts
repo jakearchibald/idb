@@ -40,7 +40,7 @@ const transactionDoneMap: WeakMap<
   Promise<void>
 > = new WeakMap();
 const transformCache = new WeakMap();
-export const reverseTransformCache = new WeakMap();
+export const reverseTransformCache = new WeakMap<object, any>();
 
 function promisifyRequest<T>(request: IDBRequest<T>): Promise<T> {
   const promise = new Promise<T>((resolve, reject) => {
