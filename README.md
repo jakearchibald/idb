@@ -446,6 +446,20 @@ Optionally, `indexes` can contain a map of index names, to the type of key withi
 
 Provide this interface when calling `openDB`, and from then on your database will be strongly typed. This also allows your IDE to autocomplete the names of stores and indexes.
 
+## Typing standalone callbacks
+
+Use `OpenDBCallback` to type a function defined outside the `openDB` call. Pass the callback name and, for a typed database, its schema.
+
+```ts
+import type { OpenDBCallback } from 'idb';
+
+const upgrade: OpenDBCallback<'upgrade', MyDB> = (db) => {
+  db.createObjectStore('favourite-number');
+};
+
+const db = await openDB<MyDB>('standalone-example', 1, { upgrade });
+```
+
 ## Opting out of types
 
 If you call `openDB` without providing types, your database will use basic types. However, sometimes you'll need to interact with stores that aren't in your schema, perhaps during upgrades. In that case you can cast.
