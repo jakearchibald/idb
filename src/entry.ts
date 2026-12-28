@@ -56,6 +56,14 @@ export interface OpenDBCallbacks<DBTypes extends DBSchema | unknown> {
 }
 
 /**
+ * A standalone callback for `openDB`, selected by its name.
+ */
+export type OpenDBCallback<
+  Name extends keyof OpenDBCallbacks<DBTypes>,
+  DBTypes extends DBSchema | unknown = unknown,
+> = NonNullable<OpenDBCallbacks<DBTypes>[Name]>;
+
+/**
  * Open a database.
  *
  * @param name Name of the database.

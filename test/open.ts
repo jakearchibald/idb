@@ -1,6 +1,13 @@
 import 'mocha/mocha';
 import { assert } from 'chai';
-import { openDB, IDBPDatabase, IDBPTransaction, wrap, unwrap } from '../src/';
+import {
+  openDB,
+  OpenDBCallback,
+  IDBPDatabase,
+  IDBPTransaction,
+  wrap,
+  unwrap,
+} from '../src/';
 import { assert as typeAssert, IsExact } from 'conditional-type-checks';
 import {
   getNextVersion,
@@ -113,6 +120,24 @@ suite('openDb', () => {
     });
 
     assert.isTrue(upgradeRun, 'upgrade run');
+  });
+
+  test('standalone openDB callbacks', async () => {
+    const upgrade: OpenDBCallback<'upgrade', TestDBSchema> = (database) => {
+      typeAssert<IsExact<typeof database, IDBPDatabase<TestDBSchema>>>(true);
+      database.createObjectStore('key-val-store');
+    };
+    const blocked: OpenDBCallback<'blocked'> = (current, next, event) => {
+      typeAssert<IsExact<typeof current, number>>(true);
+      typeAssert<IsExact<typeof next, number | null>>(true);
+      typeAssert<IsExact<typeof event, IDBVersionChangeEvent>>(true);
+    };
+
+    db = (await openDB<TestDBSchema>('standalone-callback-test', 1, {
+      upgrade,
+      blocked,
+    })) as IDBPDatabase;
+    assert.isTrue(db.objectStoreNames.contains('key-val-store'));
   });
 
   test('blocked and blocking', async () => {
